@@ -37,5 +37,16 @@ func InitDB(dbPath string) error {
 	if err != nil {
 		db.Close()
 	}
+
+	createSQLTable = `CREATE TABLE IF NOT EXISTS links (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		uid TEXT,
+		path TEXT,
+		link TEXT
+		)`
+	_, err = db.Exec(createSQLTable)
+	if err != nil {
+		db.Close()
+	}
 	return err
 }

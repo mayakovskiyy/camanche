@@ -27,6 +27,12 @@ func main() {
 	r.HandleFunc("/api/tracks/{id}", server.TrackPut).Methods("PUT")
 	r.HandleFunc("/api/tracks/{id}", server.TrackDelete).Methods("DELETE")
 
+	r.HandleFunc("/api/links", server.LinkList).Methods("GET")
+	r.HandleFunc("/api/links", server.LinkPost).Methods("POST")
+	r.HandleFunc("/api/links/{id}", server.LinkGet).Methods("GET")
+	r.HandleFunc("/api/links/{id}", server.LinkPut).Methods("PUT")
+	r.HandleFunc("/api/links/{id}", server.LinkDelete).Methods("DELETE")
+
 	fmt.Println("Camanche Server is ready...")
 	http.ListenAndServe(":8008", r)
 }
