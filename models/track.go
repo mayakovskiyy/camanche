@@ -7,4 +7,6 @@ type Track struct {
 	Album    *string `json:"album"`
 	Duration int     `json:"duration"`
 	Cover    *string `json:"cover"`
+	Link     string  `json:"link"`
+	Path     string  `json:"path"`
 }

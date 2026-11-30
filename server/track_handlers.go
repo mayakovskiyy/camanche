@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"net/url"
 	"strconv"
 
 	"github.com/gorilla/mux"
@@ -84,11 +83,6 @@ func TrackPost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "database error", http.StatusInternalServerError)
 		return
-	}
-
-	linkData := url.Values{
-		"uid":  {track.UID},
-		"path": {},
 	}
 
 	w.Header().Set("Location", "/api/tracks/"+strconv.FormatInt(id, 10))
