@@ -12,7 +12,7 @@ import (
 	"github.com/gorilla/mux"
 )
 
-const trackColumns = "id, uid, title, artist, album, duration, cover"
+const trackColumns = "id, uid, title, artist, album, duration, cover, link, path"
 
 type trackResponse struct {
 	ID int64 `json:"id"`
@@ -20,7 +20,7 @@ type trackResponse struct {
 }
 
 func (t *trackResponse) scan(row interface{ Scan(...any) error }) error {
-	return row.Scan(&t.ID, &t.UID, &t.Title, &t.Artist, &t.Album, &t.Duration, &t.Cover, &t.Link)
+	return row.Scan(&t.ID, &t.UID, &t.Title, &t.Artist, &t.Album, &t.Duration, &t.Cover, &t.Link, &t.Path)
 }
 
 func TrackList(w http.ResponseWriter, r *http.Request) {
@@ -73,7 +73,7 @@ func TrackPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result, err := db.Conn().ExecContext(r.Context(),
-		"INSERT INTO tracks (uid, title, artist, album, duration, cover) VALUES (?, ?, ?, ?, ?, ?)",
+		"INSERT INTO tracks (uid, title, artist, album, duration, cover, link, path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
 		track.UID, track.Title, track.Artist, track.Album, track.Duration, track.Cover)
 	if err != nil {
 		http.Error(w, "database error", http.StatusInternalServerError)
@@ -102,7 +102,7 @@ func TrackPut(w http.ResponseWriter, r *http.Request) {
 	}
 
 	result, err := db.Conn().ExecContext(r.Context(),
-		"UPDATE tracks SET uid = ?, title = ?, artist = ?, album = ?, duration = ?, cover = ?, WHERE id = ?",
+		"UPDATE tracks SET uid = ?, title = ?, artist = ?, album = ?, duration = ?, cover = ?, link = ?, path = ? WHERE id = ?",
 		track.UID, track.Title, track.Artist, track.Album, track.Duration, track.Cover, id)
 	if trackChanged(w, result, err) {
 		writeTrackJSON(w, http.StatusOK, trackResponse{ID: id, Track: track})

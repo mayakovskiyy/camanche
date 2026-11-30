@@ -30,20 +30,10 @@ func InitDB(dbPath string) error {
     album TEXT NULL,
     duration INTEGER,
     cover TEXT NULL,
-    link TEXT
+    link TEXT,
+    path TEXT
 	);`
 
-	_, err = db.Exec(createSQLTable)
-	if err != nil {
-		db.Close()
-	}
-
-	createSQLTable = `CREATE TABLE IF NOT EXISTS links (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		uid TEXT,
-		path TEXT,
-		link TEXT
-		)`
 	_, err = db.Exec(createSQLTable)
 	if err != nil {
 		db.Close()
