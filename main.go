@@ -26,6 +26,8 @@ func main() {
 	r.HandleFunc("/api/tracks/{id}", server.TrackGet).Methods("GET")
 	r.HandleFunc("/api/tracks/{id}", server.TrackPut).Methods("PUT")
 	r.HandleFunc("/api/tracks/{id}", server.TrackDelete).Methods("DELETE")
+	r.HandleFunc("/api/upload", server.UploadFile)
+	r.PathPrefix("/media/").Handler(http.StripPrefix("/media/", http.FileServer(http.Dir("./media")))).Methods(http.MethodGet, http.MethodHead)
 
 	fmt.Println("Camanche Server is ready...")
 	http.ListenAndServe(":8008", r)
