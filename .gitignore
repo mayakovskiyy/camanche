@@ -1,2 +1,4 @@
 *.db
 AGENTS.md
+/media
+/log

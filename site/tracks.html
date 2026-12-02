@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tracks</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+  <title>Camanche</title>
 </head>
 <body>
-  <h1>Tracks</h1>
+  <h1>Camanche Hub</h1>
   <p><a href="/post">Add a track</a></p>
   <p id="status" role="status">Loading tracks…</p>
   <ul id="tracks"></ul>
@@ -26,14 +27,26 @@
     function renderTrack(track) {
       const item = document.createElement('li');
       const title = document.createElement('h2');
-      title.textContent = track.title || 'Untitled track';
-      item.append(title);
+      const titleA = document.createElement('a');
+      const imgAlb = document.createElement('img');
 
+      title.id = 'track-' + track.id;
+      titleA.href = '#' + title.id;
+      titleA.textContent = track.title || 'Untitled track';
+      title.append(titleA);
+      item.append(title);
+      if (track.cover != null) {
+
+        imgAlb.src = track.cover;
+        imgAlb.alt = track.title;
+        imgAlb.width = 200;
+        imgAlb.height = 200;
+        item.append(imgAlb);
+      }
       const metadata = document.createElement('p');
       metadata.textContent = [
         'Artist: ' + (track.artist || 'Unknown'),
-        'Album: ' + (track.album || 'Unknown'),
-        'Duration: ' + formatDuration(track.duration)
+        'Album: ' + (track.album || 'Unknown')
       ].join(' · ');
       item.append(metadata);
 
@@ -74,5 +87,9 @@
 
     loadTracks();
   </script>
+  <footer>
+      <h4>Camanche Music</h4>
+      <h6>Made by maya from Arken Project.</h6>
+  </footer>
 </body>
 </html>

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Camanche</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
 </head>
 <body>
   <h1>Post a track</h1>
@@ -12,7 +13,6 @@
     <p><label>Title <input name="title"></label></p>
     <p><label>Author <input name="artist"></label></p>
     <p><label>Album <input name="album"></label></p>
-    <p><label>Duration <input type="number" name="duration" min="0" step="1"></label></p>
    <p><label>Cover <input name="cover"></label></p>
     <button type="submit">Post</button>
   </form>
@@ -47,7 +47,7 @@
           uploadedFile = file;
         }
 
-        status.textContent = 'Сохраняю трек…';
+        status.textContent = 'Saving…';
         const response = await send('/api/tracks', {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -55,7 +55,7 @@
             title: fields.get('title').trim() || file.name,
             artist: fields.get('artist').trim(),
             album: fields.get('album').trim() || null,
-            duration: Number(fields.get('duration')),
+            duration: 0,
             cover: fields.get('cover').trim() || null,
             path: file.name,
             link: '/media/' + encodeURIComponent(file.name)
@@ -76,5 +76,10 @@
       }
     });
   </script>
+  <footer>
+      <h4>Camanche</h4>
+      <h6>Made by maya from Arken Project.</h6>
+
+  </footer>
 </body>
 </html>
