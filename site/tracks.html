@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracks</title>
+</head>
+<body>
+  <h1>Tracks</h1>
+  <p><a href="/post">Add a track</a></p>
+  <p id="status" role="status">Loading tracks…</p>
+  <ul id="tracks"></ul>
+
+  <script>
+    const list = document.querySelector('#tracks');
+    const status = document.querySelector('#status');
+
+    function formatDuration(seconds) {
+      if (!Number.isInteger(seconds) || seconds <= 0) {
+        return 'Unknown';
+      }
+      const minutes = Math.floor(seconds / 60);
+      return minutes + ':' + String(seconds % 60).padStart(2, '0');
+    }
+
+    function renderTrack(track) {
+      const item = document.createElement('li');
+      const title = document.createElement('h2');
+      title.textContent = track.title || 'Untitled track';
+      item.append(title);
+
+      const metadata = document.createElement('p');
+      metadata.textContent = [
+        'Artist: ' + (track.artist || 'Unknown'),
+        'Album: ' + (track.album || 'Unknown'),
+        'Duration: ' + formatDuration(track.duration)
+      ].join(' · ');
+      item.append(metadata);
+
+      const link = URL.canParse(track.link, window.location.href)
+        ? new URL(track.link, window.location.href)
+        : null;
+      if (track.link && link && ['http:', 'https:'].includes(link.protocol)) {
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.src = link.href;
+        item.append(audio);
+      }
+
+      return item;
+    }
+
+    async function loadTracks() {
+      try {
+        const response = await fetch('/api/tracks');
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        const tracks = await response.json();
+        if (tracks.length === 0) {
+          status.textContent = 'No tracks yet.';
+          return;
+        }
+
+        for (const track of tracks) {
+          list.append(renderTrack(track));
+        }
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = 'Could not load tracks: ' + error.message;
+      }
+    }
+
+    loadTracks();
+  </script>
+</body>
+</html>

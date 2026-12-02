@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camanche</title>
+</head>
+<body>
+  <h1>Post a track</h1>
+  <form id="track-form" action="/api/upload" method="post" enctype="multipart/form-data">
+    <p><label>Audiofile <input type="file" name="file" accept="audio/*" required></label></p>
+    <p><label>Title <input name="title"></label></p>
+    <p><label>Author <input name="artist"></label></p>
+    <p><label>Album <input name="album"></label></p>
+    <p><label>Duration <input type="number" name="duration" min="0" step="1"></label></p>
+   <p><label>Cover <input name="cover"></label></p>
+    <button type="submit">Post</button>
+  </form>
+  <p id="status" role="status"></p>
+
+  <script>
+    const form = document.querySelector('#track-form');
+    const status = document.querySelector('#status');
+    const submit = form.querySelector('button');
+    let uploadedFile = null;
+
+    async function send(url, options) {
+      const response = await fetch(url, { method: 'POST', ...options });
+      if (!response.ok) {
+        throw new Error((await response.text()).trim() || 'HTTP ' + response.status);
+      }
+      return response;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const fields = new FormData(form);
+      const file = form.elements.file.files[0];
+      submit.disabled = true;
+
+      try {
+        if (uploadedFile !== file) {
+          status.textContent = 'Uploading...';
+          const upload = new FormData();
+          upload.set('file', file);
+          await send('/api/upload', { body: upload });
+          uploadedFile = file;
+        }
+
+        status.textContent = 'Сохраняю трек…';
+        const response = await send('/api/tracks', {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            uid: file.name,
+            title: fields.get('title').trim() || file.name,
+            artist: fields.get('artist').trim(),
+            album: fields.get('album').trim() || null,
+            duration: Number(fields.get('duration')),
+            cover: fields.get('cover').trim() || null,
+            path: file.name,
+            link: '/media/' + encodeURIComponent(file.name)
+          })
+        });
+
+        const track = await response.json();
+        form.reset();
+        uploadedFile = null;
+        status.textContent = 'Track Added: ' + track.id;
+      } catch (error) {
+        const retry = uploadedFile === file
+          ? ' File is already uploaded.'
+          : '';
+        status.textContent = 'Error: ' + error.message + retry;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

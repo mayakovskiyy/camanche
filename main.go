@@ -20,6 +20,12 @@ func main() {
 
 	r := mux.NewRouter()
 
+	r.HandleFunc("/post", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "site/post.html")
+	}).Methods(http.MethodGet)
+	r.HandleFunc("/list", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "site/tracks.html")
+	}).Methods(http.MethodGet)
 	r.HandleFunc("/api", server.ServerHandler).Methods("GET")
 	r.HandleFunc("/api/tracks", server.TrackList).Methods("GET")
 	r.HandleFunc("/api/tracks", server.TrackPost).Methods("POST")

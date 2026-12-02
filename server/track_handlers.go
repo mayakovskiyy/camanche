@@ -74,7 +74,7 @@ func TrackPost(w http.ResponseWriter, r *http.Request) {
 
 	result, err := db.Conn().ExecContext(r.Context(),
 		"INSERT INTO tracks (uid, title, artist, album, duration, cover, link, path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-		track.UID, track.Title, track.Artist, track.Album, track.Duration, track.Cover)
+		track.UID, track.Title, track.Artist, track.Album, track.Duration, track.Cover, track.Link, track.Path)
 	if err != nil {
 		http.Error(w, "database error", http.StatusInternalServerError)
 		return
