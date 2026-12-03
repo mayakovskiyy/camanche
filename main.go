@@ -20,6 +20,8 @@ func main() {
 
 	r := mux.NewRouter()
 
+	r.Handle("/", http.RedirectHandler("/list", http.StatusFound)).Methods(http.MethodGet, http.MethodHead)
+
 	r.HandleFunc("/post", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "site/post.html")
 	}).Methods(http.MethodGet)
