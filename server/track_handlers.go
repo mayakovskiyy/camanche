@@ -52,8 +52,30 @@ func TrackGet(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	writeTrack(w, db.Conn().QueryRowContext(r.Context(), "SELECT "+trackColumns+" FROM tracks WHERE id = ?", id))
+}
+
+func TrackPage(w http.ResponseWriter, r *http.Request) {
+	var exists bool
+	err := db.Conn().QueryRowContext(r.Context(), "SELECT EXISTS(SELECT 1 FROM tracks WHERE uid = ?)", mux.Vars(r)["uid"]).Scan(&exists)
+	if err != nil {
+		http.Error(w, "database error", http.StatusInternalServerError)
+		return
+	}
+	if !exists {
+		http.NotFound(w, r)
+		return
+	}
+	http.ServeFile(w, r, "site/track.html")
+}
+
+func TrackGetByUID(w http.ResponseWriter, r *http.Request) {
+	writeTrack(w, db.Conn().QueryRowContext(r.Context(), "SELECT "+trackColumns+" FROM tracks WHERE uid = ? ORDER BY id LIMIT 1", mux.Vars(r)["uid"]))
+}
+
+func writeTrack(w http.ResponseWriter, row *sql.Row) {
 	var track trackResponse
-	err := track.scan(db.Conn().QueryRowContext(r.Context(), "SELECT "+trackColumns+" FROM tracks WHERE id = ?", id))
+	err := track.scan(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		http.Error(w, "track not found", http.StatusNotFound)
 		return

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+	<title id="page_title"></title>
+</head>
+<body>
+    <a href="/list"> ⬅️ Back</a>
+    <h1 id="title"></h1>
+    <img id="alb_cover" alt="" hidden>
+    <p id="metadata"></p>
+    <audio id="player" controls preload="none"></audio>
+    <script>
+        const img = document.getElementById("alb_cover")
+        const md = document.getElementById("metadata")
+        const aud = document.getElementById("player")
+
+        async function loadTrack() {
+            const uid = location.pathname.slice("/track/".length)
+            const response = await fetch("/api/tracks/uid/" + uid)
+            if (!response.ok) throw new Error("HTTP " + response.status)
+            const track = await response.json()
+
+            document.title = track.title || track.uid || "Untitled track"
+            document.getElementById("title").textContent = document.title
+            if (track.link) aud.src = track.link
+            if (track.cover) {
+                img.src = track.cover
+                img.hidden = false
+            }
+            md.textContent = [
+              'Artist: ' + (track.artist || 'Unknown'),
+              'Album: ' + (track.album || 'Unknown')
+            ].join(' · ');
+        }
+
+        loadTrack().catch(error => {
+            md.textContent = "Could not load track: " + error.message
+        })
+    </script>
+</body>
+</html>

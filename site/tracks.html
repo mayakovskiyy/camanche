@@ -31,7 +31,7 @@
       const imgAlb = document.createElement('img');
 
       title.id = 'track-' + track.id;
-      titleA.href = '#' + title.id;
+      titleA.href = track.uid ? '/track/' + encodeURIComponent(track.uid) : '#' + title.id;
       titleA.textContent = track.title || 'Untitled track';
       title.append(titleA);
       item.append(title);

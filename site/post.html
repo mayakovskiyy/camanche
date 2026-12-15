@@ -19,6 +19,19 @@
   <p id="status" role="status"></p>
 
   <script>
+
+    function generateLink() {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      let link = "";
+
+      for (let i = 0; i < 12; i++) {
+        const randNum = Math.floor(Math.random() * chars.length);
+        link += chars[randNum];
+      }
+
+      return link;
+    }
+
     const form = document.querySelector('#track-form');
     const status = document.querySelector('#status');
     const submit = form.querySelector('button');
@@ -51,7 +64,7 @@
         const response = await send('/api/tracks', {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            uid: file.name,
+            uid: generateLink(),
             title: fields.get('title').trim() || file.name,
             artist: fields.get('artist').trim(),
             album: fields.get('album').trim() || null,
@@ -65,7 +78,10 @@
         const track = await response.json();
         form.reset();
         uploadedFile = null;
-        status.textContent = 'Track Added: ' + track.id;
+        const link = document.createElement('a');
+        link.href = '/track/' + encodeURIComponent(track.uid);
+        link.textContent = track.title;
+        status.replaceChildren('Track Added: ', link);
       } catch (error) {
         const retry = uploadedFile === file
           ? ' File is already uploaded.'
