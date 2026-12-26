@@ -38,5 +38,17 @@ func InitDB(dbPath string) error {
 	if err != nil {
 		db.Close()
 	}
+
+	createSQLTable = `CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    uid TEXT,
+    username TEXT,
+    pwd_hash TEXT
+	);`
+
+	_, err = db.Exec(createSQLTable)
+	if err != nil {
+		db.Close()
+	}
 	return err
 }
