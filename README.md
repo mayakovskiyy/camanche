@@ -2,6 +2,6 @@
 
 
 ## To-Do list
-- Auth system
+- Auth system (WIP)
 - Basic internet-radio system
 - Better music player
