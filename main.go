@@ -22,6 +22,9 @@ func main() {
 
 	r.Handle("/", http.RedirectHandler("/list", http.StatusFound)).Methods(http.MethodGet, http.MethodHead)
 
+	r.HandleFunc("/auth", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "site/auth.html")
+	}).Methods(http.MethodGet)
 	r.HandleFunc("/post", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "site/post.html")
 	}).Methods(http.MethodGet)

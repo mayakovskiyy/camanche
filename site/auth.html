@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+  <title>Camanche</title>
+</head>
+<body>
+  <h1 id="hdr">Sign in</h1>
+  <form id="auth-form" method="post">
+    <p><label>Username <input name="username" autocomplete="username" required></label></p>
+    <p><label>Password <input type="password" name="password" autocomplete="current-password" required></label></p>
+    <p id="confirmation" hidden>
+      <label>Confirm password <input type="password" name="repeat" autocomplete="new-password" disabled required></label>
+    </p>
+    <button type="submit">Sign in</button>
+  </form>
+  <p id="status" role="status"></p>
+  <p><a id="switch" href="?type=signup">Sign up</a></p>
+  <p><a href="/list">Back to tracks</a></p>
+
+  <script>
+    const signup = new URLSearchParams(window.location.search).get('type') === 'signup';
+    const form = document.querySelector('#auth-form');
+    const password = form.elements.password;
+    const repeat = form.elements.repeat;
+
+    if (signup) {
+      document.querySelector('#hdr').textContent = 'Sign up';
+      form.querySelector('button').textContent = 'Sign up';
+      password.autocomplete = 'new-password';
+      document.querySelector('#confirmation').hidden = false;
+      repeat.disabled = false;
+
+      const link = document.querySelector('#switch');
+      link.href = '?type=signin';
+      link.textContent = 'Sign in';
+    }
+
+    document.title = document.querySelector('#hdr').textContent + ' · Camanche';
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const status = document.querySelector('#status');
+      if (signup && password.value !== repeat.value) {
+        status.textContent = 'Passwords do not match.';
+        repeat.focus();
+        return;
+      }
+      status.textContent = signup ? 'Registration is not available yet.' : 'Sign-in is not available yet.';
+    });
+  </script>
+
+  <footer>
+    <h4>Camanche Music</h4>
+    <h6>Made by maya from Arken Project.<br>Published under BSD-3 Clause license.</h6>
+  </footer>
+</body>
+</html>
